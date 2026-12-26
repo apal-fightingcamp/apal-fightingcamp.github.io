@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🎤 Nói tóm tắt</title>
+<style>
+html,body{margin:0;height:100%;font-family:Arial,sans-serif;color:#fff;background:linear-gradient(160deg,#0b1736,#123a6b 55%,#0f766e)}
+.w{max-width:440px;margin:0 auto;padding:22px 18px;text-align:center}
+h1{font-size:17px;letter-spacing:2px;margin:4px 0 14px}
+#mic{width:110px;height:110px;border-radius:50%;border:0;font-size:46px;background:#22c55e;color:#fff;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#mic.on{background:#ef4444;animation:p 1.2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6)}100%{box-shadow:0 0 0 26px rgba(239,68,68,0)}}
+#st{margin:12px 0;font-size:14px;opacity:.85;min-height:18px}
+#tx{width:100%;box-sizing:border-box;min-height:150px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:15px;padding:12px;line-height:1.5}
+.b{display:flex;gap:10px;margin-top:14px}
+.b button{flex:1;padding:14px;border:0;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer}
+#ok{background:#fff;color:#0b1736}#no{background:rgba(255,255,255,.2);color:#fff}
+</style></head><body><div class="w">
+<h1>🎤 NÓI TÓM TẮT CUỘC GỌI</h1>
+<button id="mic">🎤</button>
+<div id="st">Bấm micro rồi nói</div><div style="font-size:13px;opacity:.7;margin-bottom:10px">📱 Bật loa ngoài điện thoại để máy tính nghe được tiếng khách</div>
+<textarea id="tx" placeholder="Lời nói sẽ hiện ở đây, sửa được"></textarea>
+<div class="b"><button id="no">Hủy</button><button id="ok">Điền vào form</button></div>
+</div>
+<script>
+(function(){
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic'),st=document.getElementById('st'),tx=document.getElementById('tx'),r=null,on=false,base='';
+function set(m){st.textContent=m}
+if(!SR){set('Trình duyệt này không hỗ trợ đọc giọng nói. Dùng Chrome hoặc Edge, hoặc gõ vào ô dưới.');mic.disabled=true;mic.style.opacity=.4}
+function start(){if(!SR)return;r=new SR();r.lang='vi-VN';r.continuous=true;r.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
+r.onresult=function(e){var fin='',tmp='';for(var i=0;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}tx.value=base+fin+tmp};
+r.onerror=function(e){set(e.error==='not-allowed'?'Chưa cho phép dùng micro. Bấm biểu tượng 🔒 trên thanh địa chỉ để cho phép.':'Lỗi micro: '+e.error)};
+r.onend=function(){if(on){base=tx.value?tx.value.replace(/\s*$/,' '):'';try{r.start()}catch(x){}}};
+on=true;r.start();mic.classList.add('on');mic.textContent='⏹';set('Đang nghe… gọi xong bấm ⏹')}
+function stop(){on=false;if(r)try{r.stop()}catch(x){}mic.classList.remove('on');mic.textContent='🎤';set('Đã dừng. Sửa lại nếu cần rồi bấm Điền vào form')}
+mic.onclick=function(){on?stop():start()};
+document.getElementById('no').onclick=function(){stop();window.close()};
+document.getElementById('ok').onclick=function(){stop();var t=tx.value.trim();if(!t){set('Chưa có nội dung');return}
+if(window.opener){window.opener.postMessage({apalVoice:t},'*');window.close()}else{set('Không tìm thấy app. Mở lại từ nút 🎤 trong app.')}};
+if(SR)setTimeout(start,300);
+})();
+</script>
+</body></html>
