@@ -25,7 +25,10 @@ h1{font-size:17px;letter-spacing:2px;margin:4px 0 14px}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('mic'),st=document.getElementById('st'),tx=document.getElementById('tx'),r=null,on=false,base='';
 function set(m){st.textContent=m}
 if(!SR){set('Trình duyệt này không hỗ trợ đọc giọng nói. Dùng Chrome hoặc Edge, hoặc gõ vào ô dưới.');mic.disabled=true;mic.style.opacity=.4}
-function start(){if(!SR)return;r=new SR();r.lang='vi-VN';r.continuous=true;r.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
+var LOC=null,LO={langs:['vi-VN'],processLocally:true};
+function prep(cb){if(LOC==='available')return cb(true);if(!SR.available){LOC='no';return cb(false)}SR.available(LO).then(function(s){if(s==='available'){LOC=s;return cb(true)}if(s==='downloadable'||s==='downloading'){set('Đang tải gói tiếng Việt về máy (chỉ 1 lần)…');return SR.install(LO).then(function(ok){LOC=ok?'available':'no';cb(!!ok)},function(){LOC='no';cb(false)})}LOC='no';cb(false)},function(){LOC='no';cb(false)})}
+function start(){if(!SR)return;prep(function(ok){if(!ok){set('Máy này chưa nhận dạng được tiếng Việt ngay trên máy (để không gửi tiếng nói ra ngoài). Hãy gõ tóm tắt vào ô dưới.');return}start2()})}
+function start2(){r=new SR();r.lang='vi-VN';r.processLocally=true;r.continuous=true;r.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
 r.onresult=function(e){var fin='',tmp='';for(var i=0;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}tx.value=base+fin+tmp};
 r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){on=false;mic.classList.remove('on');mic.textContent='🎤'}set(e.error==='not-allowed'?'Chưa cho phép dùng micro. Bấm biểu tượng 🔒 trên thanh địa chỉ để cho phép.':'Lỗi micro: '+e.error)};
 r.onend=function(){if(on){base=tx.value?tx.value.replace(/\s*$/,' '):'';try{r.start()}catch(x){}}};
