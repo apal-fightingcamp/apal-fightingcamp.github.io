@@ -27,7 +27,7 @@ function set(m){st.textContent=m}
 if(!SR){set('Trình duyệt này không hỗ trợ đọc giọng nói. Dùng Chrome hoặc Edge, hoặc gõ vào ô dưới.');mic.disabled=true;mic.style.opacity=.4}
 function start(){if(!SR)return;r=new SR();r.lang='vi-VN';r.continuous=true;r.interimResults=true;base=tx.value?tx.value.replace(/\s*$/,' '):'';
 r.onresult=function(e){var fin='',tmp='';for(var i=0;i<e.results.length;i++){var t=e.results[i][0].transcript;if(e.results[i].isFinal)fin+=t+' ';else tmp+=t}tx.value=base+fin+tmp};
-r.onerror=function(e){set(e.error==='not-allowed'?'Chưa cho phép dùng micro. Bấm biểu tượng 🔒 trên thanh địa chỉ để cho phép.':'Lỗi micro: '+e.error)};
+r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'||e.error==='audio-capture'){on=false;mic.classList.remove('on');mic.textContent='🎤'}set(e.error==='not-allowed'?'Chưa cho phép dùng micro. Bấm biểu tượng 🔒 trên thanh địa chỉ để cho phép.':'Lỗi micro: '+e.error)};
 r.onend=function(){if(on){base=tx.value?tx.value.replace(/\s*$/,' '):'';try{r.start()}catch(x){}}};
 on=true;r.start();mic.classList.add('on');mic.textContent='⏹';set('Đang nghe… gọi xong bấm ⏹')}
 function stop(){on=false;if(r)try{r.stop()}catch(x){}mic.classList.remove('on');mic.textContent='🎤';set('Đã dừng. Sửa lại nếu cần rồi bấm Điền vào form')}
